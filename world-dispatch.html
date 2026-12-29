@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>World Dispatch | Editorial interface demo</title><meta name="description" content="World Dispatch, an international affairs editorial interface prototype by Azhar Kheraj.">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap');
+  *{box-sizing:border-box;margin:0;padding:0;}
+  :root{
+    --cream:#FAF8F3;--cream-dark:#F0EDE4;--ink:#1A1814;--ink-mid:#4A4640;--ink-light:#8A8680;
+    --accent:#C4412B;--accent-soft:#F5EBE8;--border:rgba(26,24,20,0.10);--border-strong:rgba(26,24,20,0.18);
+    --serif:'Playfair Display',Georgia,serif;--sans:'DM Sans',system-ui,sans-serif;
+  }
+  body{background:var(--cream);color:var(--ink);font-family:var(--sans);}
+
+  header{background:var(--cream);border-bottom:1.5px solid var(--ink);padding:0 32px;position:sticky;top:0;z-index:100;}
+  .header-top{display:flex;align-items:center;justify-content:space-between;padding:14px 0 10px;border-bottom:0.5px solid var(--border);}
+  .masthead{font-family:var(--serif);font-size:26px;font-weight:600;letter-spacing:-0.5px;color:var(--ink);display:flex;align-items:center;gap:10px;}
+  .masthead-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);display:inline-block;}
+  .live-badge{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:500;color:var(--accent);letter-spacing:0.5px;text-transform:uppercase;}
+  .live-dot{width:7px;height:7px;border-radius:50%;background:var(--accent);animation:pulse 1.8s ease-in-out infinite;}
+  @keyframes pulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:0.4;transform:scale(0.8);}}
+  .header-date{font-size:12px;color:var(--ink-light);letter-spacing:0.3px;}
+  .header-right{display:flex;align-items:center;gap:20px;}
+
+  .ticker-bar{background:var(--ink);color:#fff;font-size:11.5px;padding:5px 32px;display:flex;align-items:center;gap:16px;overflow:hidden;}
+  .ticker-label{font-weight:500;color:#e8c08a;white-space:nowrap;font-size:10px;letter-spacing:0.8px;text-transform:uppercase;border-right:1px solid rgba(255,255,255,0.2);padding-right:16px;}
+  .ticker-track{overflow:hidden;flex:1;}
+  .ticker-inner{display:flex;gap:40px;white-space:nowrap;animation:ticker 40s linear infinite;}
+  @keyframes ticker{0%{transform:translateX(0);}100%{transform:translateX(-50%);}}
+  .ticker-item{opacity:0.85;}
+  .ticker-sep{opacity:0.3;margin:0 4px;}
+
+  .region-bar{background:var(--cream-dark);border-bottom:0.5px solid var(--border-strong);padding:10px 32px;overflow-x:auto;scrollbar-width:none;}
+  .region-bar::-webkit-scrollbar{display:none;}
+  .region-tabs{display:flex;gap:8px;align-items:center;min-width:max-content;}
+  .region-tab{font-family:var(--sans);font-size:12.5px;font-weight:400;color:var(--ink-mid);background:var(--cream);border:0.5px solid var(--border-strong);border-radius:20px;padding:6px 16px;cursor:pointer;transition:all 0.15s ease;white-space:nowrap;letter-spacing:0.1px;}
+  .region-tab:hover{background:#fff;color:var(--ink);border-color:var(--ink-light);}
+  .region-tab.active{background:var(--ink);color:#FAF8F3;border-color:var(--ink);font-weight:500;}
+
+  main{max-width:1100px;margin:0 auto;padding:32px 24px;}
+
+  .hero-grid{display:grid;grid-template-columns:1fr 340px;gap:32px;padding-bottom:32px;border-bottom:0.5px solid var(--border-strong);margin-bottom:32px;}
+  .hero-story{cursor:pointer;}
+  .hero-tag{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:500;letter-spacing:0.8px;text-transform:uppercase;color:var(--accent);margin-bottom:12px;}
+  .hero-headline{font-family:var(--serif);font-size:36px;line-height:1.18;font-weight:600;color:var(--ink);margin-bottom:14px;letter-spacing:-0.5px;}
+  .hero-deck{font-size:15px;color:var(--ink-mid);line-height:1.65;margin-bottom:16px;font-weight:300;}
+  .story-meta{display:flex;align-items:center;gap:12px;font-size:12px;color:var(--ink-light);}
+  .meta-source{font-weight:500;color:var(--ink-mid);}
+  .meta-dot{opacity:0.3;}
+  .sidebar-stories{display:flex;flex-direction:column;gap:0;}
+  .sidebar-item{padding:14px 0;border-bottom:0.5px solid var(--border);cursor:pointer;}
+  .sidebar-item:first-child{padding-top:0;}
+  .sidebar-item:last-child{border-bottom:none;}
+  .sidebar-tag{font-size:9.5px;font-weight:500;letter-spacing:0.6px;text-transform:uppercase;color:var(--ink-light);margin-bottom:5px;}
+  .sidebar-headline{font-family:var(--serif);font-size:16px;line-height:1.35;font-weight:400;color:var(--ink);margin-bottom:5px;}
+  .sidebar-meta{font-size:11px;color:var(--ink-light);}
+
+  .section-header{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:20px;}
+  .section-title{font-family:var(--serif);font-size:18px;font-weight:400;color:var(--ink);letter-spacing:-0.2px;}
+  .section-rule{flex:1;height:0.5px;background:var(--border-strong);margin:0 16px;}
+  .section-count{font-size:11px;color:var(--ink-light);}
+
+  .card-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-bottom:40px;}
+  .story-card{background:#fff;border:0.5px solid var(--border);border-radius:8px;padding:18px;cursor:pointer;transition:border-color 0.15s,transform 0.15s;position:relative;overflow:hidden;}
+  .story-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--accent);transform:scaleX(0);transition:transform 0.2s ease;transform-origin:left;}
+  .story-card:hover::before{transform:scaleX(1);}
+  .story-card:hover{border-color:var(--border-strong);transform:translateY(-1px);}
+  .card-tag{font-size:9.5px;font-weight:500;letter-spacing:0.7px;text-transform:uppercase;color:var(--ink-light);margin-bottom:8px;}
+  .card-headline{font-family:var(--serif);font-size:15.5px;line-height:1.4;color:var(--ink);margin-bottom:10px;font-weight:400;}
+  .card-deck{font-size:13px;color:var(--ink-mid);line-height:1.6;margin-bottom:12px;font-weight:300;}
+  .card-footer{display:flex;align-items:center;justify-content:space-between;padding-top:10px;border-top:0.5px solid var(--border);}
+  .card-source{font-size:11px;font-weight:500;color:var(--ink-mid);}
+  .card-time{font-size:11px;color:var(--ink-light);}
+
+  .load-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:13px;background:transparent;border:0.5px solid var(--border-strong);border-radius:6px;font-family:var(--sans);font-size:13px;color:var(--ink-mid);cursor:pointer;transition:all 0.15s;margin-top:8px;}
+  .load-btn:hover{background:var(--cream-dark);color:var(--ink);}
+  .spinner{width:14px;height:14px;border:1.5px solid var(--border-strong);border-top-color:var(--ink);border-radius:50%;animation:spin 0.7s linear infinite;display:none;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+  .loading .spinner{display:block;}
+  .loading .load-text{display:none;}
+
+  .story-card.new-card{animation:fadeSlide 0.4s ease forwards;}
+  @keyframes fadeSlide{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+
+  .story-modal-overlay{position:fixed;inset:0;background:rgba(26,24,20,0.5);z-index:200;display:flex;align-items:center;justify-content:center;padding:24px;opacity:0;pointer-events:none;transition:opacity 0.2s;}
+  .story-modal-overlay.open{opacity:1;pointer-events:all;}
+  .story-modal{background:var(--cream);border-radius:12px;max-width:640px;width:100%;max-height:80vh;overflow-y:auto;padding:32px;transform:translateY(12px);transition:transform 0.2s;}
+  .story-modal-overlay.open .story-modal{transform:translateY(0);}
+  .modal-close{float:right;background:none;border:none;font-size:20px;color:var(--ink-light);cursor:pointer;line-height:1;margin:-4px -4px 0 16px;}
+  .modal-tag{font-size:11px;font-weight:500;letter-spacing:0.7px;text-transform:uppercase;color:var(--accent);margin-bottom:10px;}
+  .modal-headline{font-family:var(--serif);font-size:24px;font-weight:600;line-height:1.3;color:var(--ink);margin-bottom:12px;}
+  .modal-meta{font-size:12px;color:var(--ink-light);margin-bottom:16px;padding-bottom:16px;border-bottom:0.5px solid var(--border);}
+  .modal-body{font-size:15px;line-height:1.75;color:var(--ink-mid);font-weight:300;}
+  .modal-source-link{display:inline-flex;align-items:center;gap:5px;margin-top:20px;font-size:12.5px;font-weight:500;color:var(--accent);text-decoration:none;padding:8px 14px;border:0.5px solid var(--accent-soft);border-radius:4px;background:var(--accent-soft);}
+
+  .footer-bar{background:var(--ink);color:rgba(255,255,255,0.55);font-size:11px;padding:12px 32px;display:flex;align-items:center;justify-content:space-between;margin-top:40px;}
+  .footer-editor{color:rgba(255,255,255,0.8);font-weight:500;}
+
+  @media(max-width:768px){
+    header{padding:0 16px;}
+    .region-bar{padding:10px 16px;}
+    .ticker-bar{padding:5px 16px;}
+    main{padding:20px 16px;}
+    .hero-grid{grid-template-columns:1fr;}
+    .card-grid{grid-template-columns:1fr;}
+    .hero-headline{font-size:26px;}
+    .footer-bar{padding:12px 16px;flex-direction:column;gap:6px;text-align:center;}
+  }
+
+  .demo-note{max-width:1140px;margin:0 auto 22px;padding:12px 16px;border:1px solid var(--border-strong);border-left:3px solid var(--accent);font-size:13px;line-height:1.5;background:var(--cream-dark)}
+  .demo-note a{color:var(--accent);font-weight:600}
+  @media(prefers-reduced-motion:reduce){.ticker-inner,.live-dot{animation:none!important}}
+</style></head><body>
+
+<div id="app">
+  <header>
+    <div class="header-top">
+      <div class="masthead"><span class="masthead-dot"></span>World Dispatch</div>
+      <div class="header-right">
+        <div class="live-badge"><div class="live-dot"></div>Demo mode</div>
+        <div class="header-date" id="headerDate"></div>
+      </div>
+    </div>
+  </header>
+
+  <div class="region-bar">
+    <div class="region-tabs" id="regionTabs">
+      <button class="region-tab active" onclick="filterRegion('All',this)">All Regions</button>
+      <button class="region-tab" onclick="filterRegion('Europe',this)">Europe</button>
+      <button class="region-tab" onclick="filterRegion('Middle East',this)">Middle East</button>
+      <button class="region-tab" onclick="filterRegion('Asia-Pacific',this)">Asia-Pacific</button>
+      <button class="region-tab" onclick="filterRegion('Americas',this)">Americas</button>
+      <button class="region-tab" onclick="filterRegion('Africa',this)">Africa</button>
+      <button class="region-tab" onclick="filterRegion('Diplomacy',this)">Diplomacy</button>
+    </div>
+  </div>
+
+  <div class="ticker-bar">
+    <span class="ticker-label">Samples</span>
+    <div class="ticker-track"><div class="ticker-inner" id="tickerInner"></div></div>
+  </div>
+
+  <main>
+    <div class="demo-note"><strong>Portfolio demo:</strong> The following stories are illustrative, fictional or unverified examples, not current reporting. No live news feed or publisher affiliation is implied. <a href="/">Back to portfolio ↗</a></div>
+    <div class="hero-grid" id="heroSection"></div>
+    <div class="section-header">
+      <span class="section-title">Sample Dispatches</span>
+      <div class="section-rule"></div>
+      <span class="section-count" id="storyCount"></span>
+    </div>
+    <div class="card-grid" id="cardGrid"></div>
+    <button class="load-btn" id="loadMoreBtn" onclick="loadMoreStories()">
+      <div class="spinner"></div>
+      <span class="load-text">Load more stories</span>
+    </button>
+  </main>
+
+  <div class="footer-bar">
+    <div>World Dispatch &mdash; International affairs editorial prototype</div>
+    <div>Designed by <span class="footer-editor">Azhar Kheraj</span></div>
+  </div>
+</div>
+
+<div class="story-modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="story-modal" id="storyModal"></div>
+</div>
+
+<script>
+const today = new Date();
+document.getElementById('headerDate').textContent = 'Editorial prototype';
+
+const seedStories = [
+  {region:'Europe',headline:'EU Foreign Ministers Convene Emergency Summit Over Eastern Border Tensions',deck:'Diplomats from 27 member states gathered in Brussels as military movements near the Ukrainian frontier prompted calls for a unified European response.',source:'Sample story',time:'Demo',body:'European Union foreign ministers held an emergency session in Brussels today following reports of increased military activity along Ukraine\'s eastern flank. The meeting, convened at the request of five member states, focused on coordinating a joint diplomatic response and reviewing existing sanctions frameworks. Officials indicated that preliminary talks with NATO counterparts had begun, and a joint statement is expected by evening.'},
+  {region:'Middle East',headline:'Ceasefire Negotiations Enter Critical Phase as Regional Powers Apply Pressure',deck:'Mediators from Qatar and Egypt report progress in talks, with a potential framework agreement said to be within reach after weeks of stalled diplomacy.',source:'Sample story',time:'Demo',body:'Diplomatic sources close to the mediation effort say a framework agreement on a ceasefire could be initialled within 72 hours, pending final agreement on the release and exchange of hostages. Qatar\'s foreign minister described the atmosphere as "constructive but fragile," while Egypt confirmed it had submitted a new bridging proposal to both parties overnight.'},
+  {region:'Asia-Pacific',headline:'South China Sea Dispute Escalates as Naval Vessels Shadow Each Other',deck:'Manila protests after Philippine coast guard vessel reports a water cannon incident in disputed waters. Washington reaffirms mutual defence treaty obligations.',source:'Sample story',time:'Demo',body:'The Philippine government summoned the Chinese ambassador after a coast guard vessel was struck by water cannons near the Second Thomas Shoal. The US State Department issued a statement affirming the applicability of the Mutual Defense Treaty, while ASEAN members called for restraint and a return to dialogue.'},
+  {region:'Americas',headline:'G7 Finance Ministers Agree on New Tariff Coordination Framework',deck:'A joint communiqué signals convergence on trade policy after months of transatlantic friction, though specific product schedules remain under negotiation.',source:'Sample story',time:'Demo',body:'Finance ministers of the G7 nations concluded a two-day summit in Rome with a broad agreement to coordinate tariff schedules on strategic goods, particularly semiconductors and critical minerals. The communiqué sets a deadline of September 30 for member states to file updated schedules with the WTO.'},
+  {region:'Africa',headline:'AU Peace Mission Deploys Monitors to Sudan Amid Ongoing Humanitarian Crisis',deck:'The African Union has authorised 200 civilian monitors to enter conflict zones as the death toll from the civil war reportedly surpasses 150,000.',source:'Sample story',time:'Demo',body:'African Union monitors will begin deploying to North Darfur this week under a mandate agreed by the AU Peace and Security Council. The mission has limited powers but is authorised to document violations and facilitate humanitarian corridors. Aid agencies warn that famine conditions now affect an estimated 8 million people in the affected regions.'},
+  {region:'Diplomacy',headline:'UN Security Council Deadlocks on Syria Resolution for Fourth Consecutive Vote',deck:'Rival vetoes once again prevent binding action, raising questions about the council\'s ability to address protracted conflicts under the current Charter framework.',source:'Sample story',time:'Demo',body:'For the fourth time in six months, a resolution on humanitarian access in Syria was vetoed at the UN Security Council. The episode has renewed calls among smaller states for Charter reform, including a proposal to require written public justification for any veto exercised in cases where the ICJ has indicated provisional measures.'},
+  {region:'Europe',headline:'Germany Unveils €80bn Defence Reinvestment Package',deck:'Chancellor announces the largest German defence budget in the post-war era, citing a "transformed security environment" across the European continent.',source:'Sample story',time:'Demo',body:'Germany\'s Chancellor presented parliament with a supplementary defence budget totalling €80 billion over four years, the largest single peacetime military investment since 1945. The package includes modernisation of armoured divisions, acceleration of the Eurofighter replacement programme, and expanded support for Ukraine\'s defence industry.'},
+  {region:'Asia-Pacific',headline:'India and China Resume Diplomatic Talks After Two-Year Hiatus',deck:'Foreign ministers meet in Kathmandu under Nepal\'s mediation in the first high-level bilateral dialogue since border clashes in 2022.',source:'Sample story',time:'Demo',body:'India\'s External Affairs Minister and China\'s State Councillor met for three hours in Kathmandu, marking the first substantive bilateral engagement since tensions over the Line of Actual Control erupted in 2022. Both sides described the talks as "exploratory," and a joint working group on border management has been reconvened for the first time in three years.'},
+  {region:'Middle East',headline:'Saudi Arabia Announces Major Sovereign Wealth Fund Rebalancing',deck:'PIF will shift a quarter of its international portfolio toward Asian markets, signalling a strategic recalibration amid evolving geopolitical alignments.',source:'Sample story',time:'Demo',body:'Saudi Arabia\'s Public Investment Fund has announced it will reduce its North American equity holdings and redirect roughly $100 billion toward Asian infrastructure and technology assets over the next three years. Analysts interpret the move as part of a broader Saudi effort to diversify partnerships beyond its traditional Western alliances.'},
+];
+
+let allStories = [...seedStories];
+let currentFilter = 'All';
+let displayedCount = 6;
+
+const tickerItems = [
+  'EU foreign ministers in emergency session over eastern border tensions',
+  'Qatar mediators report ceasefire framework "within reach"',
+  'Philippines summons Chinese ambassador after water cannon incident',
+  'G7 finance ministers agree tariff coordination communiqué',
+  'AU peace monitors to deploy to North Darfur this week',
+  'UN Security Council deadlocks on Syria for fourth straight vote',
+  'Germany unveils €80bn post-war record defence package',
+  'India-China foreign ministers meet in Kathmandu after 2-year gap',
+];
+
+const ticker = document.getElementById('tickerInner');
+const doubled = [...tickerItems,...tickerItems];
+ticker.innerHTML = doubled.map(t=>`<span class="ticker-item">${t}</span><span class="ticker-sep">—</span>`).join('');
+
+function renderHero(){
+  const filtered = currentFilter==='All'?allStories:allStories.filter(s=>s.region===currentFilter);
+  if(!filtered.length){document.getElementById('heroSection').innerHTML='';return;}
+  const hero = filtered[0];
+  const side = filtered.slice(1,5);
+  document.getElementById('heroSection').innerHTML=`
+    <div class="hero-story" onclick="openStory(0)">
+      <div class="hero-tag">${hero.region}</div>
+      <div class="hero-headline">${hero.headline}</div>
+      <div class="hero-deck">${hero.deck}</div>
+      <div class="story-meta"><span class="meta-source">${hero.source}</span><span class="meta-dot">·</span><span>${hero.time}</span></div>
+    </div>
+    <div class="sidebar-stories">
+      ${side.map((s,i)=>`
+        <div class="sidebar-item" onclick="openStory(${i+1})">
+          <div class="sidebar-tag">${s.region}</div>
+          <div class="sidebar-headline">${s.headline}</div>
+          <div class="sidebar-meta">${s.source} · ${s.time}</div>
+        </div>`).join('')}
+    </div>`;
+}
+
+function renderCards(){
+  const filtered = currentFilter==='All'?allStories:allStories.filter(s=>s.region===currentFilter);
+  const cards = filtered.slice(0,displayedCount);
+  const btn = document.getElementById("loadMoreBtn"); btn.disabled=displayedCount>=filtered.length; btn.querySelector(".load-text").textContent=btn.disabled?"All sample stories displayed":"Load more stories";
+  document.getElementById('storyCount').textContent=`${filtered.length} stories`;
+  document.getElementById('cardGrid').innerHTML=cards.map(s=>`
+    <div class="story-card" onclick='openStoryByObj(${JSON.stringify(s).replace(/'/g,"&#39;")})'>
+      <div class="card-tag">${s.region}</div>
+      <div class="card-headline">${s.headline}</div>
+      <div class="card-deck">${s.deck}</div>
+      <div class="card-footer"><span class="card-source">${s.source}</span><span class="card-time">${s.time}</span></div>
+    </div>`).join('');
+}
+
+function filterRegion(region,btn){
+  currentFilter=region;
+  displayedCount=6;
+  document.querySelectorAll('.region-tab').forEach(b=>b.classList.remove('active'));
+  if(btn)btn.classList.add('active');
+  renderHero();
+  renderCards();
+}
+
+function loadMoreStories(){
+  const filtered=currentFilter==='All'?allStories:allStories.filter(s=>s.region===currentFilter);
+  displayedCount=Math.min(displayedCount+3,filtered.length);
+  renderCards();
+}
+
+function openStory(index){
+  const filtered=currentFilter==='All'?allStories:allStories.filter(s=>s.region===currentFilter);
+  openStoryByObj(filtered[index]);
+}
+
+function openStoryByObj(s){
+  if(!s)return;
+  document.getElementById('storyModal').innerHTML=`
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-tag">${s.region}</div>
+    <div class="modal-headline">${s.headline}</div>
+    <div class="modal-meta">${s.source} · ${s.time}</div>
+    <div class="modal-body">${s.body||s.deck}</div>
+    <p class="modal-source-link">Illustrative story — not verified reporting.</p>`;
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+function closeModal(event){
+  if(!event||event.target===document.getElementById('modalOverlay'))
+    document.getElementById('modalOverlay').classList.remove('open');
+}
+
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+
+renderHero();
+renderCards();
+
+</script>
+</body></html>
